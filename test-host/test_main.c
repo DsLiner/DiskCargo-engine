@@ -77,10 +77,22 @@ static void u8(const uint16_t *s, int len, char *out)
 }
 
 /* ---- deterministic content ---- */
+/* With this bit in its seed a file is like a photo, a video or an archive: it
+ * does not shrink, but has a few places that would. */
+#define LIKE_A_PHOTO	0x10000
+/* ... and with this one it is a text that shrinks well. */
+#define LIKE_A_TEXT	0x20000
+
 static void gen(uint64_t seed, uint64_t off, uint8_t *buf, size_t n)
 {
+	static const char text[] = "Files that are written to this folder get smaller. ";
 	size_t i;
 
+	if (seed & LIKE_A_TEXT) {
+		for (i = 0; i < n; i++)
+			buf[i] = text[(off + i) % (sizeof(text) - 1)];
+		return;
+	}
 	for (i = 0; i < n; i++) {
 		uint64_t x = (seed * 0x9E3779B97F4A7C15ull) ^ ((off + i) >> 3) * 0xBF58476D1CE4E5B9ull;
 
@@ -88,6 +100,14 @@ static void gen(uint64_t seed, uint64_t off, uint8_t *buf, size_t n)
 		x *= 0x94D049BB133111EBull;
 		x ^= x >> 29;
 		buf[i] = (uint8_t)(x >> (((off + i) & 7) * 8));
+	}
+	if (seed & LIKE_A_PHOTO) {
+		for (i = 0; i < n; i++) {
+			uint64_t at = off + i, in = at % 65536;
+
+			if (at < 3500 || (at >= 65536 && in >= 50000 && in < 51500))
+				buf[i] = 0;
+		}
 	}
 }
 
@@ -855,6 +875,148 @@ static void hiber_test(void)
 	V = NULL;
 }
 
+/* A folder with NTFS compression, with a file of more than 4 GB in it
+ * (mkcompressed). What is written there must come back unchanged. */
+#define LARGE_SIZE	((4LL << 30) + LARGE_TAIL)
+#define LARGE_TAIL	200000
+
+static void compressed_test(void)
+{
+	static const int64_t sizes[] = { 0, 1, 700, 4096, 65536, 65537,
+		3 * 65536 + 4596, 1048576 + 7, 3 * 1048576 + 65536 + 4596 };
+	static const uint64_t kinds[] = { 0, LIKE_A_PHOTO, LIKE_A_TEXT };
+	static const size_t chunks[] = { 1 << 20, 100000, 5000 };
+	uint8_t *buf = malloc(LARGE_TAIL);
+	uint32_t x = 1, i, k, c, bad = 0;
+	uint16_t a[512];
+	int64_t n = 0;
+	nb_file *f;
+	char p[64];
+	int err = 0, r;
+
+	f = nb_open(V, a, path16("Compressed/large.bin", a), &err);
+	CHECK(f != NULL, "open large.bin: %d", err);
+	if (f) {
+		CHECK(nb_file_size(f) == LARGE_SIZE, "size: %lld", (long long)nb_file_size(f));
+		n = nb_read(f, LARGE_SIZE - LARGE_TAIL, buf, LARGE_TAIL);
+		CHECK(n == LARGE_TAIL, "read beyond 4 GB: %lld", (long long)n);
+		for (i = 0; i < n; i++) {
+			x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+			bad += buf[i] != (uint8_t)x;
+		}
+		CHECK(!bad, "%u wrong bytes beyond 4 GB", bad);
+		CHECK(nb_close(f, -1) == 0, "close large.bin");
+	}
+	CHECK((r = nb_delete(V, a, path16("Compressed/large.bin", a))) == 0, "delete: %d", r);
+	free(buf);
+
+	madd("Compressed", 1, 0, 0);
+	for (i = 0; i < sizeof(sizes) / sizeof(sizes[0]); i++) {
+		for (k = 0; k < 3; k++) {
+			for (c = 0; c < 3; c++) {
+				snprintf(p, sizeof(p), "Compressed/%u-%u-%lld", k, c, (long long)sizes[i]);
+				r = write_file(p, sizes[i], kinds[k] + 100 + i, c & 1, chunks[c]);
+				CHECK(r == 0, "write %s: %d", p, r);
+			}
+		}
+	}
+	verify_tree("compressed");
+	CHECK(nb_umount(V) == 0, "umount");
+	bd_invalidate(&BD);
+	V = mount_first_ntfs(NB_MOUNT_RW);
+	if (V) {
+		verify_tree("compressed, after remount");
+		CHECK(nb_umount(V) == 0, "umount 2");
+	}
+	V = NULL;
+	write_expected();
+}
+
+static uint64_t image_sum(const char *img)
+{
+	uint64_t buf[8192], sum = 0;
+	size_t n, i;
+	FILE *f = fopen(img, "rb");
+
+	CHECK(f != NULL, "open %s", img);
+	while (f && (n = fread(buf, 1, sizeof(buf), f)) > 0)
+		for (i = 0; i < n / 8; i++)
+			sum = (sum ^ buf[i]) * 0x100000001B3ull;
+	if (f)
+		fclose(f);
+	return sum;
+}
+
+/* Opening it must give a read-only volume and change nothing on the drive. */
+static void stays_readonly(const char *img, int mode, int want)
+{
+	uint64_t before = image_sum(img);
+	int r;
+
+	bd_invalidate(&BD);
+	V = mount_first_ntfs(mode);
+	if (!V)
+		return;
+	CHECK(nb_readonly_reason(V) == want, "mode %d: reason %d, expected %d\n%s", mode,
+		nb_readonly_reason(V), want, nb_log_text());
+	CHECK((r = do_mkdir("x")) == -EROFS, "mode %d: mkdir %d", mode, r);
+	CHECK(nb_umount(V) == 0, "umount");
+	V = NULL;
+	CHECK(image_sum(img) == before, "mode %d changed the drive", mode);
+}
+
+/* A volume that is marked for a check (mark_dirty.py) opens read-only until
+ * the user wants to write to it anyway. */
+static void dirty_test(const char *img)
+{
+	uint64_t serial = 0;
+	int mode;
+	FILE *b;
+
+	stays_readonly(img, NB_MOUNT_RW, NB_RO_DIRTY);
+	stays_readonly(img, NB_MOUNT_RO, NB_RO_REQUESTED);
+	/* the second time the volume is opened as after "clear and write" */
+	for (mode = NB_MOUNT_RW_DIRTY; mode >= NB_MOUNT_RW_RESET_JOURNAL; mode--) {
+		bd_invalidate(&BD);
+		V = mount_first_ntfs(mode);
+		if (!V)
+			return;
+		CHECK(nb_readonly_reason(V) == 0, "mode %d: reason %d\n%s", mode,
+			nb_readonly_reason(V), nb_log_text());
+		b = fopen(img, "rb");
+		CHECK(b && !fseek(b, 0x48, SEEK_SET) && fread(&serial, 8, 1, b) == 1, "boot sector");
+		if (b)
+			fclose(b);
+		CHECK(serial && (uint64_t)nb_serial(V) == serial, "serial number %llx, expected %llx",
+			(unsigned long long)nb_serial(V), (unsigned long long)serial);
+		CHECK(write_file(mode == NB_MOUNT_RW_DIRTY ? "a" : "b", 100000, 30 + mode, 1, 9000) == 0, "write");
+		verify_tree("marked for a check");
+		CHECK(nb_umount(V) == 0, "umount");
+		V = NULL;
+		/* only a check takes the mark away */
+		stays_readonly(img, NB_MOUNT_RW, NB_RO_DIRTY);
+	}
+	write_expected();
+}
+
+/* ... and with Windows hibernated on it that is the reason, whatever the mode. */
+static void dirty_hiber_test(const char *img)
+{
+	uint8_t page[4096] = "HIBR";
+	uint16_t d[4], n[32];
+	int err = 0;
+	nb_file *f;
+
+	V = mount_first_ntfs(NB_MOUNT_RW_DIRTY);
+	if (!V)
+		return;
+	f = nb_create(V, d, 0, n, u16("hiberfil.sys", n, 32), sizeof(page), &err);
+	CHECK(f && nb_write(f, page, sizeof(page)) == 0 && nb_close(f, -1) == 0, "hiberfil: %d", err);
+	CHECK(nb_umount(V) == 0, "umount");
+	stays_readonly(img, NB_MOUNT_RW, NB_RO_HIBERNATED);
+	stays_readonly(img, NB_MOUNT_RW_DIRTY, NB_RO_HIBERNATED);
+}
+
 /* The drive disappears in the middle of a large write: errors, no hang. */
 static void unplug_test(void *mock)
 {
@@ -925,6 +1087,21 @@ int main(int argc, char **argv)
 	fprintf(stderr, "capacity: %llu x %u\n", (unsigned long long)nblocks, bs);
 	CHECK(bd_init(&BD, &BOT, 0, bs, nblocks, 256) == 0, "bd_init");
 
+	if (argc > 6 && (!strncmp(argv[6], "dirty", 5) || !strcmp(argv[6], "unclean"))) {
+		if (!strcmp(argv[6], "dirty")) {
+			dirty_test(argv[1]);
+		} else if (!strcmp(argv[6], "dirty-hiber")) {
+			dirty_hiber_test(argv[1]);
+		} else {
+			/* Windows still has some of it in memory */
+			stays_readonly(argv[1], NB_MOUNT_RW, NB_RO_UNCLEAN);
+			stays_readonly(argv[1], NB_MOUNT_RW_DIRTY, NB_RO_UNCLEAN);
+		}
+		bd_free(&BD);
+		mock_usb_close(mock);
+		fprintf(stderr, failures ? "RESULT: %d FAILURES\n" : "RESULT: OK\n", failures);
+		return failures != 0;
+	}
 	V = mount_first_ntfs(NB_MOUNT_RW);
 	if (!V)
 		return 1;
@@ -973,6 +1150,13 @@ int main(int argc, char **argv)
 		fprintf(stderr, failures ? "RESULT: %d FAILURES\n" : "RESULT: OK\n", failures);
 		return failures != 0;
 	}
+	if (argc > 6 && !strcmp(argv[6], "compressed")) {
+		compressed_test();
+		bd_free(&BD);
+		mock_usb_close(mock);
+		fprintf(stderr, failures ? "RESULT: %d FAILURES\n" : "RESULT: OK\n", failures);
+		return failures != 0;
+	}
 	if (argc > 6 && !strcmp(argv[6], "hiber")) {
 		hiber_test();
 		bd_free(&BD);
@@ -998,9 +1182,10 @@ int main(int argc, char **argv)
 	r = nb_umount(V);
 	CHECK(r == 0, "umount %d", r);
 
-	/* drop cached lines: the remount must read everything from "disk" */
+	/* drop cached lines: the remount must read everything from "disk"
+	 * (after a journal reset the volume is marked for a check) */
 	bd_invalidate(&BD);
-	V = mount_first_ntfs(NB_MOUNT_RW);
+	V = mount_first_ntfs(argc > 6 && strstr(argv[6], "reset") ? NB_MOUNT_RW_DIRTY : NB_MOUNT_RW);
 	if (V) {
 		verify_tree("after remount");
 		check_flags("after remount");

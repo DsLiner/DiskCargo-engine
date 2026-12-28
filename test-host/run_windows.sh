@@ -12,6 +12,10 @@ ok=1
 acct() { /opt/ntfs3g-host/sbin/ntfsresize -i -f "$1" > out/acct.log 2>&1
   grep -q "Accounting clusters" out/acct.log && ! grep -qiE "mismatch|accounting failed" out/acct.log; }
 
+# marked for a check as well: that Windows still has some of it in memory matters more
+cp "$W/ntfs-cloud.bin" out/wcloud.img
+python3 mark_dirty.py out/wcloud.img
+./test_main out/wcloud.img 512 0 out/exp_wcloud 65536 unclean > out/wdirty.log 2>&1 && echo "PASS windows-unclean, marked for a check" || { echo "FAIL wcloud marked for a check"; grep FAIL out/wdirty.log; ok=0; }
 cp "$W/ntfs-cloud.bin" out/wcloud.img
 rm -rf out/orig7z out/after7z; 7z x -y -oout/orig7z out/wcloud.img > /dev/null 2>&1
 ./test_main out/wcloud.img 512 0 out/exp_wcloud 65536 existing-reset > out/wcloud.log 2>&1 && grep -q "RESULT: OK" out/wcloud.log || { echo "FAIL wcloud test"; ok=0; }

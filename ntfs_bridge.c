@@ -10,6 +10,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +26,7 @@
 #include "dir.h"
 #include "attrib.h"
 #include "unistr.h"
+#include "logfile.h"
 #include "logging.h"
 #include "ntfstime.h"
 #include "misc.h"
@@ -346,6 +348,7 @@ struct nb_volume {
 	ntfs_volume *vol;
 	part_dev pd;
 	int ro_reason;
+	int64_t serial;
 	struct nb_file *files;
 };
 
@@ -404,13 +407,91 @@ static int reset_journal(blkdev *bd, uint64_t start, uint64_t size)
 	return r;
 }
 
+/* NULL and errno if it cannot be opened */
+static ntfs_volume *open_volume(part_dev *pd, unsigned long flags)
+{
+	struct ntfs_device *dev;
+	ntfs_volume *vol;
+	int e;
+
+	errno = 0;
+	dev = ntfs_device_alloc("usb", 0, &pd_ops, pd);
+	if (!dev) {
+		errno = err_or(ENOMEM);
+		return NULL;
+	}
+	vol = ntfs_device_mount(dev, flags);
+	if (!vol) {
+		e = err_or(EIO);
+		ntfs_device_free(dev);
+		errno = e;
+	}
+	return vol;
+}
+
+/*
+ * Has the volume been marked for a check? Windows does that when it finds
+ * something wrong, and so do we after emptying the journal. Opens it read-only
+ * for this: opening it for writing would already change it.
+ */
+static int is_dirty(part_dev *pd)
+{
+	ntfs_volume *vol = open_volume(pd, NTFS_MNT_RDONLY);
+	int r;
+
+	if (!vol)
+		return 0;	/* opening it for good will say what is wrong */
+	r = (vol->flags & VOLUME_IS_DIRTY) != 0;
+	ntfs_umount(vol, FALSE);
+	return r;
+}
+
+/*
+ * Why a marked volume stays read-only. A check may be the lesser problem: as
+ * long as Windows is hibernated, or keeps some of the volume in memory (its
+ * journal has version 2.0 then), nobody else may write to it at all.
+ */
+static int dirty_reason(ntfs_volume *vol)
+{
+	RESTART_PAGE_HEADER *rp = NULL;
+	ntfs_attr *na = NULL;
+	ntfs_inode *ni;
+	int r = NB_RO_DIRTY;
+
+	if (ntfs_volume_check_hiberfile(vol, 1) < 0 && errno == EPERM)
+		return NB_RO_HIBERNATED;
+	ni = ntfs_inode_open(vol, FILE_LogFile);
+	if (ni)
+		na = ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
+	if (na) {
+		ntfs_check_logfile(na, &rp);
+		if (rp && rp->major_ver == const_cpu_to_le16(2) &&
+				rp->minor_ver == const_cpu_to_le16(0))
+			r = NB_RO_UNCLEAN;
+		ntfs_free(rp);
+		ntfs_attr_close(na);
+	}
+	if (ni)
+		ntfs_inode_close(ni);
+	return r;
+}
+
+static int64_t read_serial(blkdev *bd, uint64_t start)
+{
+	le64 n;
+
+	if (bd_pread(bd, start + offsetof(NTFS_BOOT_SECTOR,
+			volume_serial_number), sizeof(n), &n) != sizeof(n))
+		return 0;
+	return (int64_t)le64_to_cpu(n);
+}
+
 nb_volume *nb_mount(blkdev *bd, uint64_t start, uint64_t size, int mode,
 		int *err)
 {
-	struct ntfs_device *dev;
 	nb_volume *v;
 	unsigned long flags;
-	int read_only = (mode == NB_MOUNT_RO);
+	int read_only = (mode == NB_MOUNT_RO), dirty;
 
 	nb_global_init();
 	*err = 0;
@@ -427,33 +508,26 @@ nb_volume *nb_mount(blkdev *bd, uint64_t start, uint64_t size, int mode,
 	v->pd.start = start;
 	v->pd.size = size;
 	v->pd.ro = read_only || bd->write_protect;
-	dev = ntfs_device_alloc("usb", 0, &pd_ops, &v->pd);
-	if (!dev) {
-		*err = err_or(ENOMEM);
-		free(v);
-		return NULL;
-	}
-	flags = NTFS_MNT_RECOVER;
-	flags |= read_only ? NTFS_MNT_RDONLY : NTFS_MNT_MAY_RDONLY;
 	nb_log_clear();
 	if (mode == NB_MOUNT_RW_RESET_JOURNAL && !v->pd.ro) {
 		int r = reset_journal(bd, start, size);
 
 		if (r) {
 			*err = -r;
-			ntfs_device_free(dev);
 			free(v);
 			return NULL;
 		}
 	}
-	errno = 0;
-	v->vol = ntfs_device_mount(dev, flags);
+	dirty = mode == NB_MOUNT_RW && !v->pd.ro && is_dirty(&v->pd);
+	flags = NTFS_MNT_RECOVER;
+	flags |= read_only || dirty ? NTFS_MNT_RDONLY : NTFS_MNT_MAY_RDONLY;
+	v->vol = open_volume(&v->pd, flags);
 	if (!v->vol) {
-		*err = err_or(EIO);
-		ntfs_device_free(dev);
+		*err = errno;
 		free(v);
 		return NULL;
 	}
+	v->serial = read_serial(bd, start);
 	NVolSetCompression(v->vol);
 	ntfs_set_shown_files(v->vol, FALSE, TRUE, FALSE);
 	if (ntfs_volume_get_free_space(v->vol))
@@ -465,6 +539,8 @@ nb_volume *nb_mount(blkdev *bd, uint64_t start, uint64_t size, int mode,
 		v->ro_reason = NB_RO_REQUESTED;
 	else if (bd->write_protect)
 		v->ro_reason = NB_RO_WRITE_PROTECTED;
+	else if (dirty)
+		v->ro_reason = dirty_reason(v->vol);
 	else if (strstr(g_log, "Windows is hibernated") ||
 			strstr(g_log, "Hibernated non-system"))
 		v->ro_reason = NB_RO_HIBERNATED;
@@ -507,6 +583,11 @@ int nb_umount(nb_volume *v)
 int nb_readonly_reason(nb_volume *v)
 {
 	return v->ro_reason;
+}
+
+int64_t nb_serial(nb_volume *v)
+{
+	return v->serial;
 }
 
 void nb_stats(nb_volume *v, int64_t *total, int64_t *free_bytes,

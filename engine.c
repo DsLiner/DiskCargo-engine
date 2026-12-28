@@ -946,6 +946,7 @@ static void h_volume_info(struct ctx *x, struct rd *r, struct mbuf *o)
 		/* unknown: never report a dead volume as writable */
 		mb_i64(o, 0); mb_i64(o, -1); mb_i64(o, 0); mb_i64(o, 0);
 		mb_i64(o, NB_RO_OTHER);
+		mb_i64(o, 0);
 		return;
 	}
 	nb_stats(v, &total, &freeb, &cl, &ver);
@@ -954,6 +955,7 @@ static void h_volume_info(struct ctx *x, struct rd *r, struct mbuf *o)
 	mb_i64(o, cl);
 	mb_i64(o, ver);
 	mb_i64(o, nb_readonly_reason(v));
+	mb_i64(o, nb_serial(v));
 }
 
 static void h_volume_label(struct ctx *x, struct rd *r, struct mbuf *o)

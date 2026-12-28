@@ -26,7 +26,7 @@ typedef struct blkdev {
 	struct bd_line *lines;
 	int nlines;
 	uint64_t tick;
-	uint8_t *bounce;	/* one block, for read-modify-write */
+	uint8_t *bounce;	/* two blocks, for read-modify-write */
 	/* statistics */
 	uint64_t cmd_reads, cmd_writes, bytes_read, bytes_written;
 	uint64_t cache_hits, cache_misses;

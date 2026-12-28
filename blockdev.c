@@ -35,7 +35,7 @@ int bd_init(blkdev *bd, bot_dev *bot, uint8_t lun, uint32_t bs,
 	bd->bs = bs;
 	bd->nblocks = nblocks;
 	bd->size = nblocks * bs;
-	bd->bounce = malloc(bs);
+	bd->bounce = malloc(2 * (size_t)bs);
 	if (!bd->bounce)
 		return -ENOMEM;
 	if (nlines < 4)
@@ -242,7 +242,8 @@ int64_t bd_pwrite(blkdev *bd, uint64_t off, uint64_t len, const void *buf)
 {
 	const uint8_t *src = buf;
 	uint32_t bs = bd->bs;
-	uint64_t done = 0, rem, full;
+	uint8_t *first = bd->bounce, *last = bd->bounce + bs;
+	uint64_t in = off % bs, head, tail, full;
 	int64_t rr;
 	int r;
 
@@ -250,48 +251,46 @@ int64_t bd_pwrite(blkdev *bd, uint64_t off, uint64_t len, const void *buf)
 		return -EROFS;
 	if (off > bd->size || len > bd->size - off)
 		return -ENOSPC;
-	if (!len)
-		return 0;
 
-	if (off % bs) {
-		/* partial first block: read, merge, write back */
-		uint64_t blk = off / bs, in = off % bs, n = bs - in;
+	/* what goes into a part of the first and of the last block; all of it
+	 * may be in one block, then there is no tail */
+	head = in ? bs - in : 0;
+	if (head > len)
+		head = len;
+	tail = (len - head) % bs;
+	full = len - head - tail;
 
-		if (n > len)
-			n = len;
-		rr = bd_pread(bd, blk * bs, bs, bd->bounce);
+	/* These two blocks hold other data as well. Read both before anything
+	 * is written: a block that cannot be read must not leave half a write. */
+	if (head) {
+		rr = bd_pread(bd, off - in, bs, first);
 		if (rr != bs)
 			return rr < 0 ? rr : -EIO;
-		memcpy(bd->bounce + in, src, n);
-		r = bd_write_blocks(bd, blk, 1, bd->bounce);
+		memcpy(first + in, src, head);
+	}
+	if (tail) {
+		rr = bd_pread(bd, off + head + full, bs, last);
+		if (rr != bs)
+			return rr < 0 ? rr : -EIO;
+		memcpy(last, src + head + full, tail);
+	}
+	if (head) {
+		r = bd_write_blocks(bd, off / bs, 1, first);
 		if (r)
 			return r;
-		done = n;
 	}
-	rem = len - done;
-	full = rem - rem % bs;
 	if (full) {
-		r = bd_write_blocks(bd, (off + done) / bs, full / bs,
-				src + done);
+		r = bd_write_blocks(bd, (off + head) / bs, full / bs,
+				src + head);
 		if (r)
 			return r;
-		done += full;
 	}
-	rem = len - done;
-	if (rem) {
-		/* partial last block */
-		uint64_t pos = off + done;
-
-		rr = bd_pread(bd, pos, bs, bd->bounce);
-		if (rr != bs)
-			return rr < 0 ? rr : -EIO;
-		memcpy(bd->bounce, src + done, rem);
-		r = bd_write_blocks(bd, pos / bs, 1, bd->bounce);
+	if (tail) {
+		r = bd_write_blocks(bd, (off + head + full) / bs, 1, last);
 		if (r)
 			return r;
-		done += rem;
 	}
-	return (int64_t)done;
+	return (int64_t)len;
 }
 
 int bd_sync(blkdev *bd)

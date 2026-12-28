@@ -17,8 +17,9 @@ değildir.
 
 ## İçindekiler
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. ve katkıda bulunanlar). Kütüphanenin kodu değiştirilmemiş,
-  yalnızca Android ve bilgisayardaki testler için `config-*.h` dosyaları eklenmiştir.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. ve katkıda bulunanlar). Kütüphanenin kodunda yalnızca
+  `attrib.c` içinde tek bir düzeltme yapılmış (dosyanın başında belirtilmiştir), ayrıca Android ve bilgisayardaki testler için
+  `config-*.h` dosyaları eklenmiştir.
 - `engine.c` — soket sunucusu. Protokolü, tanıtıcıları (handle) ve sürecin başlayıp bitmesini yönetir.
 - `usb_bot.c`, `usb_uas.c` — Linux usbfs üzerinden USB depolama aygıtıyla iletişim kuran aktarım katmanı
   (Bulk-Only ve USB Attached SCSI).

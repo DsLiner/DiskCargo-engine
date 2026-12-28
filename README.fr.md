@@ -17,8 +17,9 @@ l'application ne fait pas partie de ce programme.
 
 ## Contenu
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. et contributeurs). Le code de la bibliothèque n'a pas été
-  modifié ; seuls les fichiers `config-*.h` pour Android et pour les tests sur ordinateur ont été ajoutés.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. et contributeurs). Le code de la bibliothèque n'a pas été
+  modifié, à part une correction dans `attrib.c` (signalée au début du fichier) ; les fichiers `config-*.h` pour Android
+  et pour les tests sur ordinateur ont été ajoutés.
 - `engine.c` — le serveur de sockets : il gère le protocole, les descripteurs (handles) ainsi que le
   démarrage et l'arrêt du processus.
 - `usb_bot.c`, `usb_uas.c` — la couche de transport qui communique avec le stockage USB par usbfs, sous

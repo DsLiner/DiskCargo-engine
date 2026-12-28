@@ -16,8 +16,8 @@ Công cụ này là phần mềm tự do: bạn có thể dùng theo các điề
 
 ## Nội dung
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. và những người đóng góp). Mã của thư viện được giữ nguyên,
-  chỉ thêm các tệp `config-*.h` cho Android và cho việc kiểm thử trên máy tính.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. và những người đóng góp). Mã của thư viện được giữ nguyên,
+  trừ một chỗ sửa trong `attrib.c` (ghi ở đầu tệp), và có thêm các tệp `config-*.h` cho Android và cho việc kiểm thử trên máy tính.
 - `engine.c` — máy chủ socket, phụ trách giao thức, các handle, việc khởi động và kết thúc tiến trình.
 - `usb_bot.c`, `usb_uas.c` — lớp truyền dữ liệu, giao tiếp với bộ nhớ USB qua usbfs của Linux (Bulk-Only và
   USB Attached SCSI).

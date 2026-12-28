@@ -16,8 +16,8 @@ DiskFerry 안드로이드 앱 안에서 실행되는 NTFS 엔진(`lib/arm64-v8a/
 
 ## 구성
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30(Tuxera Inc. 외 기여자). 라이브러리 소스는 수정하지 않았고,
-  안드로이드용과 데스크톱 테스트용 `config-*.h` 파일만 더했습니다.
+- `ntfs-3g/` — libntfs-3g 2026.12.17(Tuxera Inc. 외 기여자). 라이브러리 소스는 `attrib.c` 한 곳만
+  고쳤고(파일 맨 위에 적혀 있음), 안드로이드용과 데스크톱 테스트용 `config-*.h` 파일을 더했습니다.
 - `engine.c` — 소켓 서버. 프로토콜, 핸들 관리, 프로세스의 시작과 종료를 맡습니다.
 - `usb_bot.c`, `usb_uas.c` — Linux usbfs로 USB 저장장치와 통신하는 전송 계층(Bulk-Only, USB Attached SCSI).
 - `blockdev.c`, `partition.c`, `ntfs_bridge.c`, `trace.c` — 블록 캐시, 파티션 테이블, libntfs-3g를 이용한

@@ -11,7 +11,7 @@
 
 ## 目錄結構
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30（Tuxera Inc. 及貢獻者）。函式庫的原始碼未經修改，只加入了用於 Android 和桌面測試的 `config-*.h` 檔案。
+- `ntfs-3g/` — libntfs-3g 2026.12.17（Tuxera Inc. 及貢獻者）。函式庫的原始碼只在 `attrib.c` 中修正了一處（檔案開頭有說明），另外加入了用於 Android 和桌面測試的 `config-*.h` 檔案。
 - `engine.c` — socket 伺服器，負責通訊協定、控制代碼管理，以及行程的啟動和結束。
 - `usb_bot.c`、`usb_uas.c` — 透過 Linux usbfs 與 USB 儲存裝置通訊的傳輸層（Bulk-Only 和 USB Attached SCSI）。
 - `blockdev.c`、`partition.c`、`ntfs_bridge.c`、`trace.c` — 區塊快取、分割區表、以 libntfs-3g 為基礎的檔案 API、診斷追蹤。

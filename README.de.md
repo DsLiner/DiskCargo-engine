@@ -18,8 +18,8 @@ gehört nicht zu diesem Programm.
 
 ## Inhalt
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. und Mitwirkende). Der Quellcode der Bibliothek ist
-  unverändert; hinzugekommen sind nur die Dateien `config-*.h` für Android und für die Tests am PC.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. und Mitwirkende). Der Quellcode der Bibliothek ist
+  bis auf eine Korrektur in `attrib.c` (am Dateianfang vermerkt) unverändert; hinzugekommen sind die Dateien `config-*.h` für Android und für die Tests am PC.
 - `engine.c` — der Socket-Server. Er kümmert sich um das Protokoll, die Handles sowie Start und Ende des
   Prozesses.
 - `usb_bot.c`, `usb_uas.c` — die Transportschicht, die über usbfs von Linux mit dem USB-Speicher spricht

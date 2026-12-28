@@ -17,8 +17,8 @@ lokal (protokolnya dijelaskan di awal `engine.c`). Antarmuka aplikasi tidak term
 
 ## Isi
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. dan kontributor). Kode pustakanya tidak diubah; yang
-  ditambahkan hanya file `config-*.h` untuk Android dan untuk pengujian di komputer.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. dan kontributor). Kode pustakanya tidak diubah, kecuali
+  satu perbaikan di `attrib.c` (dicatat di awal file); yang ditambahkan adalah file `config-*.h` untuk Android dan untuk pengujian di komputer.
 - `engine.c` — server soket yang menangani protokol, handle, serta mulai dan berakhirnya proses.
 - `usb_bot.c`, `usb_uas.c` — lapisan transport yang berkomunikasi dengan penyimpanan USB lewat usbfs di
   Linux (Bulk-Only dan USB Attached SCSI).

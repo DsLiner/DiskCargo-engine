@@ -1,7 +1,8 @@
 /*
  * Block layer tests: random byte-granular I/O against a shadow copy (both
- * 512 and 4096 byte sectors, with fault injection), and >2 TiB addressing
- * that needs READ CAPACITY(16) / READ(16) / WRITE(16).
+ * 512 and 4096 byte sectors, with fault injection), a block that cannot be
+ * read, and >2 TiB addressing that needs READ CAPACITY(16) / READ(16) /
+ * WRITE(16).
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -87,6 +88,55 @@ static void fuzz(uint32_t bs, int faults, unsigned max_bulk)
 	free(shadow); free(buf); free(disk);
 }
 
+/* A write that ends in the middle of a block needs the rest of that block. If
+ * it cannot be read, the write must fail before anything has changed. */
+static void bad_last_block(uint32_t bs)
+{
+	const char *img = "out/bad.img";
+	const size_t size = 1 << 20, len = 200000;
+	const uint64_t off = 3 * bs + 100;
+	uint8_t *want = malloc(size), *disk = malloc(size), *buf = malloc(size);
+	const usb_ops *ops;
+	void *m;
+	bot_dev bot;
+	blkdev bd;
+	int64_t r;
+	size_t k;
+	int fd;
+
+	for (k = 0; k < size; k++) {
+		want[k] = rnd();
+		buf[k] = rnd();
+	}
+	fd = open(img, O_RDWR | O_CREAT | O_TRUNC, 0644);
+	CHECK(pwrite(fd, want, size, 0) == (ssize_t)size, "prepare image");
+	m = mock_usb_open(img, bs, 0, &ops);
+	bot_init(&bot, ops, m, 0x81, 0x02, 0);
+	CHECK(bd_init(&bd, &bot, 0, bs, size / bs, 8) == 0, "init");
+
+	mock_usb_bad_block(m, (off + len) / bs);
+	r = bd_pwrite(&bd, off, len, buf);
+	CHECK(r == -EIO, "last block cannot be read (bs %u): %lld", bs, (long long)r);
+	CHECK(pread(fd, disk, size, 0) == (ssize_t)size && !memcmp(disk, want, size),
+		"a write that failed left the disk as it was (bs %u)", bs);
+	/* one that covers the whole block does not need to read it */
+	r = bd_pwrite(&bd, (off + len) / bs * bs, bs, buf);
+	CHECK(r == bs, "whole block (bs %u): %lld", bs, (long long)r);
+	memcpy(want + (off + len) / bs * bs, buf, bs);
+
+	mock_usb_bad_block(m, UINT64_MAX);
+	r = bd_pwrite(&bd, off, len, buf);
+	CHECK(r == (int64_t)len, "the same write when it can be read (bs %u): %lld", bs, (long long)r);
+	memcpy(want + off, buf, len);
+	CHECK(pread(fd, disk, size, 0) == (ssize_t)size && !memcmp(disk, want, size),
+		"image == what was written (bs %u)", bs);
+	close(fd);
+	bd_free(&bd);
+	mock_usb_close(m);
+	unlink(img);
+	free(want); free(disk); free(buf);
+}
+
 static void big_lba(void)
 {
 	const char *img = "out/big.img";
@@ -137,6 +187,8 @@ int main(void)
 	fuzz(4096, 0, 65536);
 	fuzz(512, 0x1DF, 16384);
 	fuzz(4096, 0x1DF, 4096);
+	bad_last_block(512);
+	bad_last_block(4096);
 	big_lba();
 	fprintf(stderr, failures ? "RESULT: %d FAILURES\n" : "RESULT: OK\n", failures);
 	return failures != 0;

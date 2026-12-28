@@ -16,8 +16,8 @@ no início de `engine.c`). A interface do app não faz parte deste programa.
 
 ## Conteúdo
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. e colaboradores). O código da biblioteca não foi
-  modificado; só acrescentamos os arquivos `config-*.h` para o Android e para os testes no computador.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. e colaboradores). O código da biblioteca não foi
+  modificado, exceto por uma correção em `attrib.c` (indicada no início do arquivo); acrescentamos os arquivos `config-*.h` para o Android e para os testes no computador.
 - `engine.c` — o servidor de socket: cuida do protocolo, dos handles e do início e do fim do processo.
 - `usb_bot.c`, `usb_uas.c` — a camada de transporte que conversa com o armazenamento USB pelo usbfs do Linux
   (Bulk-Only e USB Attached SCSI).

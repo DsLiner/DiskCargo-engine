@@ -26,6 +26,35 @@ if ./test_main out/m.img 512 0 out/exp_m 65536 links > out/links.log 2>&1 &&
 else
   echo "FAIL links"; grep FAIL out/links.log; exit 1
 fi
+# a folder with NTFS compression; other programs read what was written to it
+make mkcompressed
+./make_image.sh out/m.img 300 512 none > /dev/null 2>&1
+./mkcompressed out/m.img Compressed
+rm -rf out/x7z
+if ./test_main out/m.img 512 0 out/exp_m 65536 compressed > out/compressed.log 2>&1 &&
+    7z x -y -oout/x7z out/m.img > /dev/null 2>&1 &&
+    diff -rq --exclude='\[SYSTEM\]' out/exp_m out/x7z &&
+    python3 verify_tsk.py out/m.img 0 512 out/exp_m > out/compressed.tsk &&
+    ! /opt/ntfs3g-host/bin/ntfsck out/m.img 2>&1 | grep -iE "error|corrupt|bad" &&
+    /opt/ntfs3g-host/sbin/ntfsresize -i -f out/m.img > out/compressed.acct 2>&1; then
+  echo "PASS compressed: $(cat out/compressed.tsk)"
+else
+  echo "FAIL compressed"; grep FAIL out/compressed.log; exit 1
+fi
+# a volume that Windows wants to check: read-only at first, and writable again after the check
+./make_image.sh out/m.img 60 512 none > /dev/null 2>&1
+python3 mark_dirty.py out/m.img
+if ./test_main out/m.img 512 0 out/exp_m 65536 dirty > out/dirty.log 2>&1 &&
+    python3 verify_tsk.py out/m.img 0 512 out/exp_m > out/dirty.tsk &&
+    ./test_main out/m.img 512 0 out/exp_m 65536 dirty-hiber >> out/dirty.log 2>&1; then
+  ./make_image.sh out/m.img 60 512 none > /dev/null 2>&1
+  python3 mark_dirty.py out/m.img
+  /opt/ntfs3g-host/bin/ntfsfix -d out/m.img > /dev/null
+  ./test_main out/m.img 512 0 out/exp_m 65536 hiber >> out/dirty.log 2>&1 && echo "PASS dirty" ||
+    { echo "FAIL dirty: after the check"; grep FAIL out/dirty.log; exit 1; }
+else
+  echo "FAIL dirty"; grep FAIL out/dirty.log; exit 1
+fi
 rm -f out/m.img
 # the engine program: protocol edge cases
 python3 test_engine_fd.py ./engine_host

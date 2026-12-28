@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22.1)
 project(ntfs_engine C)
 
 # The NTFS engine is a separate executable (GPL-2.0-or-later): libntfs-3g
-# 2026.11.30 (unmodified sources) + our USB/SCSI transport + a socket server.
+# 2026.12.17 (one fix in attrib.c) + our USB/SCSI transport + a socket server.
 # The app starts it as a child process; nothing of it is loaded into the app.
 # Android only installs files named lib*.so from the APK into the native
 # library directory (the one place an app may execute files from), hence the

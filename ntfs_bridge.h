@@ -31,6 +31,7 @@ typedef struct nb_file nb_file;
 #define NB_RO_UNCLEAN		3
 #define NB_RO_WRITE_PROTECTED	4
 #define NB_RO_OTHER		5
+#define NB_RO_DIRTY		6	/* marked for a disk check by Windows */
 
 typedef int (*nb_list_cb)(void *ud, const uint16_t *name, int name_len,
 		uint32_t flags, int64_t size, int64_t mtime_ms);
@@ -40,6 +41,7 @@ void nb_global_init(void);
 #define NB_MOUNT_RW			0	/* falls back to read-only if unsafe */
 #define NB_MOUNT_RO			1
 #define NB_MOUNT_RW_RESET_JOURNAL	2	/* ntfsfix: empty $LogFile first */
+#define NB_MOUNT_RW_DIRTY		3	/* like RW, but NB_RO_DIRTY is no reason */
 
 nb_volume *nb_mount(blkdev *bd, uint64_t start, uint64_t size, int mode,
 		int *err);
@@ -49,6 +51,8 @@ int nb_umount(nb_volume *v);
 int nb_readonly_reason(nb_volume *v);
 void nb_stats(nb_volume *v, int64_t *total, int64_t *free_bytes,
 		int32_t *cluster_size, int32_t *version);
+/* The serial number that formatting gave the volume: tells drives apart. */
+int64_t nb_serial(nb_volume *v);
 /* Volume label as UTF-16; returns length (may be 0). */
 int nb_label(nb_volume *v, uint16_t *buf, int max);
 

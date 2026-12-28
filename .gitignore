@@ -6,4 +6,5 @@
 /test-host/test_blockdev
 /test-host/engine_host
 /test-host/mkjunction
+/test-host/mkcompressed
 /test-host/*.log

@@ -32,5 +32,7 @@ void mock_usb_counters(void *ctx, uint64_t *cmds, uint64_t *rw16,
 		uint64_t *resets, uint64_t *faults_injected);
 /* power-cycle style failure: drop the device (ENODEV from now on) */
 void mock_usb_unplug(void *ctx);
+/* this block can no longer be read (none: UINT64_MAX) */
+void mock_usb_bad_block(void *ctx, uint64_t lba);
 
 #endif

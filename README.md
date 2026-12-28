@@ -16,9 +16,10 @@ a request/response protocol over a local socket (described at the top of
 
 ## Contents
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. and contributors),
-  unmodified library sources plus the `config-*.h` files used for Android
-  and for the desktop tests.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. and contributors),
+  the library sources with one fix in `attrib.c` (noted at the top of the
+  file), plus the `config-*.h` files used for Android and for the desktop
+  tests.
 - `engine.c` — the socket server (protocol, handle registry, process life).
 - `usb_bot.c`, `usb_uas.c` — USB Mass Storage transports (Bulk-Only and USB
   Attached SCSI) over Linux usbfs.

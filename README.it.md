@@ -16,8 +16,8 @@ protocollo è spiegato all'inizio di `engine.c`). L'interfaccia dell'app non fa 
 
 ## Contenuto
 
-- `ntfs-3g/` — libntfs-3g 2026.11.30 (Tuxera Inc. e collaboratori). Il codice della libreria non è stato
-  modificato; sono stati aggiunti solo i file `config-*.h` per Android e per i test al computer.
+- `ntfs-3g/` — libntfs-3g 2026.12.17 (Tuxera Inc. e collaboratori). Il codice della libreria non è stato
+  modificato, a parte una correzione in `attrib.c` (indicata all'inizio del file); sono stati aggiunti i file `config-*.h` per Android e per i test al computer.
 - `engine.c` — il server socket: si occupa del protocollo, degli handle e dell'avvio e della chiusura del
   processo.
 - `usb_bot.c`, `usb_uas.c` — il livello di trasporto che comunica con la memoria USB tramite usbfs di Linux

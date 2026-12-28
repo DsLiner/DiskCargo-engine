@@ -36,6 +36,7 @@ typedef struct mock {
 	uint64_t cmds, rw16, resets, injected;
 	uint32_t rng;
 	int unplugged;
+	uint64_t bad;		/* block that cannot be read */
 
 	/* UAS emulation */
 	int uas, uas_streams;
@@ -286,7 +287,8 @@ static void do_cbw(mock *m, const uint8_t *cbw)
 				fail(m, 0x0B, 0x00, 0x00);
 				return;
 			}
-			if (pread(m->fd, m->buf, bytes, lba * m->bs) != (ssize_t)bytes) {
+			if ((m->bad >= lba && m->bad - lba < n) ||
+					pread(m->fd, m->buf, bytes, lba * m->bs) != (ssize_t)bytes) {
 				fail(m, 0x03, 0x11, 0x00);
 				return;
 			}
@@ -757,6 +759,7 @@ void *mock_usb_open(const char *image, uint32_t block_size, int faults,
 	m->bs = block_size;
 	m->nblocks = st.st_size / block_size;
 	m->faults = faults;
+	m->bad = UINT64_MAX;
 	m->rng = 12345;
 	m->pending_ua = (faults & MF_UNIT_ATTENTION) != 0;
 	m->not_ready_left = (faults & MF_NOT_READY) ? 3 : 0;
@@ -790,4 +793,9 @@ void mock_usb_counters(void *ctx, uint64_t *cmds, uint64_t *rw16,
 void mock_usb_unplug(void *ctx)
 {
 	((mock *)ctx)->unplugged = 1;
+}
+
+void mock_usb_bad_block(void *ctx, uint64_t lba)
+{
+	((mock *)ctx)->bad = lba;
 }

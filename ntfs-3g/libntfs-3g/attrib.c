@@ -8,7 +8,7 @@
  * Copyright (c) 2007-2021 Jean-Pierre Andre
  * Copyright (c) 2010      Erik Larsson
  *
- * Modified for DiskFerry on 2026-12-29: ntfs_attr_inconsistent() accepts empty
+ * Modified for DiskCargo on 2026-12-29: ntfs_attr_inconsistent() accepts empty
  * non-resident attributes again.
  *
  * This program/include file is free software; you can redistribute it and/or
@@ -3475,7 +3475,7 @@ int ntfs_attr_inconsistent(const ATTR_RECORD *a, const MFT_REF mref)
 			    || (((u32)le16_to_cpu(a->name_offset)
 				+ a->name_length * sizeof(ntfschar))
 				> le16_to_cpu(a->mapping_pairs_offset))))
-		    /* DiskFerry: unsigned, as before 2026.12.17. The highest vcn
+		    /* DiskCargo: unsigned, as before 2026.12.17. The highest vcn
 		     * of an empty attribute is -1, which is not corrupt. */
 		    || ((u64)sle64_to_cpu(a->highest_vcn)
 				< (u64)sle64_to_cpu(a->lowest_vcn))) {

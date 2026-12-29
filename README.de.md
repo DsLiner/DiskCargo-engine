@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · **Deutsch** · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# NTFS-Engine von DiskFerry
+# NTFS-Engine von DiskCargo
 
 > Dies ist eine Übersetzung. Bei Abweichungen gilt das [englische Original](README.md).
 
-Hier liegt der Quellcode der NTFS-Engine, die in der Android-App DiskFerry läuft
+Hier liegt der Quellcode der NTFS-Engine, die in der Android-App DiskCargo läuft
 (`lib/arm64-v8a/libntfs_engine.so`). Zu jeder veröffentlichten Version der App gibt es hier ein Tag mit
 derselben Versionsnummer (zum Beispiel `v1.0.0`). Es verweist auf genau den Quellcode der Engine, die in
 dieser Version steckt.

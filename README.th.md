@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · **ไทย** · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# เอนจิน NTFS ของ DiskFerry
+# เอนจิน NTFS ของ DiskCargo
 
 > เอกสารนี้เป็นฉบับแปล หากเนื้อหาต่างจาก[ต้นฉบับภาษาอังกฤษ](README.md) ให้ยึดต้นฉบับ
 
-ที่นี่เก็บซอร์สโค้ดของเอนจิน NTFS ที่ทำงานอยู่ภายในแอป DiskFerry สำหรับ Android (`lib/arm64-v8a/libntfs_engine.so`) ทุกครั้งที่ออกแอปเวอร์ชันใหม่ ที่นี่จะมีแท็กหมายเลขเดียวกันด้วย (เช่น `v1.0.0`) ซอร์สโค้ดที่แท็กนั้นตรงกับเอนจินที่อยู่ในแอปเวอร์ชันนั้นทุกประการ
+ที่นี่เก็บซอร์สโค้ดของเอนจิน NTFS ที่ทำงานอยู่ภายในแอป DiskCargo สำหรับ Android (`lib/arm64-v8a/libntfs_engine.so`) ทุกครั้งที่ออกแอปเวอร์ชันใหม่ ที่นี่จะมีแท็กหมายเลขเดียวกันด้วย (เช่น `v1.0.0`) ซอร์สโค้ดที่แท็กนั้นตรงกับเอนจินที่อยู่ในแอปเวอร์ชันนั้นทุกประการ
 
 เอนจินนี้เป็นซอฟต์แวร์เสรี ใช้ได้ตามเงื่อนไขของ GNU General Public License เวอร์ชัน 2 หรือจะเลือกเวอร์ชันที่ใหม่กว่าก็ได้ (ดู `COPYING`) เอนจินเป็นโปรแกรมที่แยกจากแอป แอปจะเปิดเอนจินขึ้นมาเป็นโพรเซสลูก และรับส่งกันแค่คำขอกับคำตอบผ่านซ็อกเก็ตภายในเครื่องเท่านั้น (คำอธิบายโปรโตคอลอยู่ที่ต้นไฟล์ `engine.c`) หน้าจอของแอปไม่ได้เป็นส่วนหนึ่งของโปรแกรมนี้
 

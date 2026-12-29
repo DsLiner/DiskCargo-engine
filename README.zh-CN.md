@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# DiskFerry NTFS 引擎
+# DiskCargo NTFS 引擎
 
 > 本文为译文。如与[英文原文](README.md)有出入，以英文原文为准。
 
-本仓库是 DiskFerry Android 应用中所运行的 NTFS 引擎（`lib/arm64-v8a/libntfs_engine.so`）的源代码。应用每次发布新版本，这里都会打上相同版本号的标签（例如 `v1.0.0`）。标签指向的源代码，与该版本应用中的引擎完全一致。
+本仓库是 DiskCargo Android 应用中所运行的 NTFS 引擎（`lib/arm64-v8a/libntfs_engine.so`）的源代码。应用每次发布新版本，这里都会打上相同版本号的标签（例如 `v1.0.0`）。标签指向的源代码，与该版本应用中的引擎完全一致。
 
 引擎是自由软件，您可以按照 GNU General Public License 第 2 版的条款使用，也可以选择任何更高版本（见 `COPYING`）。引擎是独立于应用的程序：应用将它作为子进程启动，只通过本地套接字与它交换请求和响应（协议说明见 `engine.c` 开头）。应用的界面不属于这个程序。
 

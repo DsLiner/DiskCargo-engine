@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **Español** · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# Motor NTFS de DiskFerry
+# Motor NTFS de DiskCargo
 
 > Esta es una traducción. Si difiere del [original en inglés](README.md), prevalece el original.
 
-Este es el código fuente del motor NTFS que funciona dentro de la app DiskFerry para Android
+Este es el código fuente del motor NTFS que funciona dentro de la app DiskCargo para Android
 (`lib/arm64-v8a/libntfs_engine.so`). Con cada versión de la app se crea aquí una etiqueta con el mismo
 número (por ejemplo, `v1.0.0`), que apunta exactamente al código del motor incluido en esa versión.
 

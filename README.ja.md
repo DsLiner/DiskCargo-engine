@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# DiskFerry NTFS エンジン
+# DiskCargo NTFS エンジン
 
 > これは翻訳です。[英語の原文](README.md)と内容が異なる場合は、原文が優先されます。
 
-Android アプリ DiskFerry の中で動く NTFS エンジン（`lib/arm64-v8a/libntfs_engine.so`）のソースコードです。アプリをリリースするたびに、このリポジトリにも同じバージョンのタグ（`v1.0.0` など）を付けます。タグが指すソースは、そのバージョンのアプリに入っているエンジンとまったく同じものです。
+Android アプリ DiskCargo の中で動く NTFS エンジン（`lib/arm64-v8a/libntfs_engine.so`）のソースコードです。アプリをリリースするたびに、このリポジトリにも同じバージョンのタグ（`v1.0.0` など）を付けます。タグが指すソースは、そのバージョンのアプリに入っているエンジンとまったく同じものです。
 
 エンジンはフリーソフトウェアで、GNU General Public License のバージョン 2、または任意でそれ以降のバージョンの条件に従って利用できます（`COPYING` を参照）。アプリとは別のプログラムです。アプリはエンジンを子プロセスとして起動し、ローカルソケットでリクエストとレスポンスをやり取りするだけです（プロトコルは `engine.c` の冒頭で説明しています）。アプリの画面（UI）は、このプログラムには含まれません。
 

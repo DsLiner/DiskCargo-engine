@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · **Português** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# Mecanismo NTFS do DiskFerry
+# Mecanismo NTFS do DiskCargo
 
 > Esta é uma tradução. Se houver diferenças, vale o [original em inglês](README.md).
 
-Este é o código-fonte do mecanismo NTFS que roda dentro do app DiskFerry para Android
+Este é o código-fonte do mecanismo NTFS que roda dentro do app DiskCargo para Android
 (`lib/arm64-v8a/libntfs_engine.so`). A cada versão do app, criamos aqui uma tag com o mesmo número (por
 exemplo, `v1.0.0`), que aponta exatamente para o código do mecanismo incluído naquela versão.
 

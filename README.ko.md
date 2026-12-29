@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# DiskFerry NTFS 엔진
+# DiskCargo NTFS 엔진
 
 > 번역본입니다. [영어 원문](README.md)과 내용이 다르면 영어 원문이 우선합니다.
 
-DiskFerry 안드로이드 앱 안에서 실행되는 NTFS 엔진(`lib/arm64-v8a/libntfs_engine.so`)의 소스 코드입니다. 앱을
+DiskCargo 안드로이드 앱 안에서 실행되는 NTFS 엔진(`lib/arm64-v8a/libntfs_engine.so`)의 소스 코드입니다. 앱을
 출시할 때마다 이 저장소에도 같은 버전의 태그(`v1.0.0` 등)를 붙입니다. 태그가 가리키는 소스는 그 버전의 앱에
 들어 있는 엔진과 정확히 같습니다.
 

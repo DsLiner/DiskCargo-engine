@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · **Tiếng Việt** · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# Công cụ NTFS của DiskFerry
+# Công cụ NTFS của DiskCargo
 
 > Đây là bản dịch. Nếu có khác biệt, hãy theo [bản gốc tiếng Anh](README.md).
 
-Kho này chứa mã nguồn của công cụ NTFS chạy bên trong ứng dụng Android DiskFerry
+Kho này chứa mã nguồn của công cụ NTFS chạy bên trong ứng dụng Android DiskCargo
 (`lib/arm64-v8a/libntfs_engine.so`). Mỗi khi ứng dụng ra phiên bản mới, ở đây cũng có một tag mang cùng số
 phiên bản (ví dụ `v1.0.0`). Mã nguồn tại tag đó giống hệt công cụ có trong phiên bản ứng dụng ấy.
 

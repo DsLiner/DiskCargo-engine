@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · **हिन्दी** · [العربية](README.ar.md)
 
-# DiskFerry का NTFS इंजन
+# DiskCargo का NTFS इंजन
 
 > यह अनुवाद है। अगर यह [अंग्रेज़ी के मूल दस्तावेज़](README.md) से अलग हो, तो मूल दस्तावेज़ ही मान्य होगा।
 
-यहां उस NTFS इंजन का सोर्स कोड है जो DiskFerry के Android ऐप के अंदर चलता है (`lib/arm64-v8a/libntfs_engine.so`)। ऐप
+यहां उस NTFS इंजन का सोर्स कोड है जो DiskCargo के Android ऐप के अंदर चलता है (`lib/arm64-v8a/libntfs_engine.so`)। ऐप
 का हर नया वर्शन रिलीज़ होने पर यहां भी उसी नंबर का टैग बनाया जाता है (जैसे, `v1.0.0`)। उस टैग पर ठीक वही सोर्स कोड
 मिलता है जो ऐप के उस वर्शन के इंजन का है।
 

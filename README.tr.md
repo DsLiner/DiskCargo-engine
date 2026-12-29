@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · **Türkçe** · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# DiskFerry NTFS motoru
+# DiskCargo NTFS motoru
 
 > Bu bir çeviridir. Farklılık olursa [İngilizce aslı](README.md) geçerlidir.
 
-Bu depo, DiskFerry Android uygulamasının içinde çalışan NTFS motorunun (`lib/arm64-v8a/libntfs_engine.so`)
+Bu depo, DiskCargo Android uygulamasının içinde çalışan NTFS motorunun (`lib/arm64-v8a/libntfs_engine.so`)
 kaynak kodunu içerir. Uygulamanın yayımlanan her sürümü için burada da aynı numarayla bir etiket (tag)
 oluşturulur (örneğin `v1.0.0`). Etiketin gösterdiği kod, o sürümdeki motorun koduyla birebir aynıdır.
 

@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · **Русский** · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# Движок NTFS для DiskFerry
+# Движок NTFS для DiskCargo
 
 > Это перевод. Если он расходится с [английским оригиналом](README.md), верен оригинал.
 
-Здесь хранится исходный код движка NTFS, который работает внутри Android-приложения DiskFerry
+Здесь хранится исходный код движка NTFS, который работает внутри Android-приложения DiskCargo
 (`lib/arm64-v8a/libntfs_engine.so`). Для каждой выпущенной версии приложения здесь создаётся тег с тем же
 номером (например, `v1.0.0`). Он указывает ровно на тот исходный код движка, который вошёл в эту версию.
 

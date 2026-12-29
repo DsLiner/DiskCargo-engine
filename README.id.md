@@ -1,11 +1,11 @@
 <!-- languages: keep this line the same in every README -->
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · **Bahasa Indonesia** · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
-# Mesin NTFS DiskFerry
+# Mesin NTFS DiskCargo
 
 > Ini adalah terjemahan. Jika ada perbedaan, [versi asli bahasa Inggris](README.md) yang berlaku.
 
-Repositori ini berisi kode sumber mesin NTFS yang berjalan di dalam aplikasi Android DiskFerry
+Repositori ini berisi kode sumber mesin NTFS yang berjalan di dalam aplikasi Android DiskCargo
 (`lib/arm64-v8a/libntfs_engine.so`). Setiap kali aplikasi dirilis, di sini juga dibuat tag dengan nomor
 versi yang sama (misalnya `v1.0.0`). Kode pada tag itu sama persis dengan mesin yang ada di versi aplikasi
 tersebut.
